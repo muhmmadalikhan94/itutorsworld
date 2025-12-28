@@ -3,5 +3,5 @@
 /Users/therealmak/Desktop/itutorsworld/iTutorsWorld.API/obj/Debug/net8.0/iTutorsWorld.API.AssemblyInfoInputs.cache
 /Users/therealmak/Desktop/itutorsworld/iTutorsWorld.API/obj/Debug/net8.0/iTutorsWorld.API.AssemblyInfo.cs
 /Users/therealmak/Desktop/itutorsworld/iTutorsWorld.API/obj/Debug/net8.0/iTutorsWorld.API.csproj.CoreCompileInputs.cache
-/Users/therealmak/Desktop/itutorsworld/iTutorsWorld.API/obj/Debug/net8.0/iTutorsWorld.API.MvcApplicationPartsAssemblyInfo.cs
 /Users/therealmak/Desktop/itutorsworld/iTutorsWorld.API/obj/Debug/net8.0/iTutorsWorld.API.MvcApplicationPartsAssemblyInfo.cache
+/Users/therealmak/Desktop/itutorsworld/iTutorsWorld.API/obj/Debug/net8.0/iTutorsWorld.API.sourcelink.json

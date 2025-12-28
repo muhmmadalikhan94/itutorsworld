@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("iTutorsWorld.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c96bb6052c7b9ecc6087e6ea0c760a3ae58d3f2c")]
 [assembly: System.Reflection.AssemblyProductAttribute("iTutorsWorld.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("iTutorsWorld.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
