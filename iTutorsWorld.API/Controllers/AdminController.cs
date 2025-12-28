@@ -1,91 +1,111 @@
-using Microsoft.AspNetCore.Mvc;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using iTutorsWorld.API.Data;
+using iTutorsWorld.API.Models;
 
-namespace iTutorsWorld.API.Controllers;
-
-[ApiController]
-[Route("api/admin")]
-[Authorize(Roles = "Admin")]
-public class AdminController : ControllerBase
+namespace iTutorsWorld.API.Controllers
 {
-    private readonly AppDbContext _context;
-
-    public AdminController(AppDbContext context)
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize(Roles = "admin")]
+    public class AdminController : ControllerBase
     {
-        _context = context;
-    }
-
-    // =========================
-    // GET ALL TEACHERS (Pending Approval)
-    // =========================
-    [HttpGet("teachers/pending")]
-    public IActionResult GetPendingTeachers()
-    {
-        var teachers = _context.Teachers
-            .Where(t => !t.IsApproved)
-            .Select(t => new
+        private readonly AppDbContext _context;
+        
+        public AdminController(AppDbContext context)
+        {
+            _context = context;
+        }
+        
+        [HttpGet("teacher-requests")]
+        public async Task<IActionResult> GetTeacherRequests()
+        {
+            var requests = await _context.TeacherRequests
+                .Where(t => t.Status == "Pending")
+                .ToListAsync();
+            return Ok(requests);
+        }
+        
+        [HttpPost("approve-teacher/{id}")]
+        public async Task<IActionResult> ApproveTeacher(int id)
+        {
+            var request = await _context.TeacherRequests.FindAsync(id);
+            if (request == null)
+                return NotFound();
+                
+            var teacher = new User
             {
-                t.Id,
-                t.FullName,
-                t.Email,
-                t.CvPath
-            })
-            .ToList();
-
-        return Ok(teachers);
-    }
-
-    // =========================
-    // APPROVE TEACHER
-    // =========================
-    [HttpPost("teachers/approve/{id}")]
-    public IActionResult ApproveTeacher(int id)
-    {
-        var teacher = _context.Teachers.FirstOrDefault(t => t.Id == id);
-
-        if (teacher == null)
-            return NotFound("Teacher not found");
-
-        teacher.IsApproved = true;
-        _context.SaveChanges();
-
-        return Ok("Teacher approved successfully");
-    }
-
-    // =========================
-    // GET ALL STUDENTS + FEE STATUS
-    // =========================
-    [HttpGet("students")]
-    public IActionResult GetStudents()
-    {
-        var students = _context.Students
-            .Select(s => new
-            {
-                s.Id,
-                s.FullName,
-                s.Email,
-                s.FeeCleared
-            })
-            .ToList();
-
-        return Ok(students);
-    }
-
-    // =========================
-    // UPDATE STUDENT FEE STATUS
-    // =========================
-    [HttpPost("students/fee/{id}")]
-    public IActionResult UpdateFeeStatus(int id, [FromQuery] bool cleared)
-    {
-        var student = _context.Students.FirstOrDefault(s => s.Id == id);
-
-        if (student == null)
-            return NotFound("Student not found");
-
-        student.FeeCleared = cleared;
-        _context.SaveChanges();
-
-        return Ok("Fee status updated");
+                Name = request.Name,
+                Email = request.Email,
+                PasswordHash = request.PasswordHash,
+                Role = "teacher",
+                Subject = request.Subject,
+                Experience = request.Experience,
+                HourlyRate = request.HourlyRate,
+                Level = request.Level,
+                IsApproved = true,
+                CVFileName = request.CVFileName,
+                Rating = 5.0
+            };
+            
+            _context.Users.Add(teacher);
+            request.Status = "Approved";
+            await _context.SaveChangesAsync();
+            
+            return Ok(new { message = "Teacher approved successfully" });
+        }
+        
+        [HttpPost("reject-teacher/{id}")]
+        public async Task<IActionResult> RejectTeacher(int id)
+        {
+            var request = await _context.TeacherRequests.FindAsync(id);
+            if (request == null)
+                return NotFound();
+                
+            request.Status = "Rejected";
+            await _context.SaveChangesAsync();
+            
+            return Ok(new { message = "Teacher request rejected" });
+        }
+        
+        [HttpGet("students")]
+        public async Task<IActionResult> GetAllStudents()
+        {
+            var students = await _context.Users
+                .Where(u => u.Role == "student")
+                .Select(u => new {
+                    u.Id,
+                    u.Name,
+                    u.Email,
+                    u.Level,
+                    u.FeeStatus,
+                    u.FeeDue,
+                    u.TotalFee,
+                    u.CreatedAt
+                })
+                .ToListAsync();
+            return Ok(students);
+        }
+        
+        [HttpGet("statistics")]
+        public async Task<IActionResult> GetStatistics()
+        {
+            var totalStudents = await _context.Users.CountAsync(u => u.Role == "student");
+            var totalTeachers = await _context.Users.CountAsync(u => u.Role == "teacher");
+            var pendingTeachers = await _context.TeacherRequests.CountAsync(t => t.Status == "Pending");
+            var totalFees = await _context.Users
+                .Where(u => u.Role == "student" && u.FeeStatus == "paid")
+                .SumAsync(u => u.TotalFee ?? 0);
+                
+            return Ok(new {
+                totalStudents,
+                totalTeachers,
+                pendingTeachers,
+                totalFees
+            });
+        }
     }
 }
